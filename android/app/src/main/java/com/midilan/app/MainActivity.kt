@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         streamBtn.setOnClickListener { toggleStreaming() }
         refreshUsbBtn.setOnClickListener { scanAndOpenUsbMidi() }
         guideBtn.setOnClickListener { showPcGuideDialog() }
+        findViewById<TextView>(R.id.pcInstallHint).setOnClickListener { showPcGuideDialog() }
         donateBtn.setOnClickListener { showDonateDialog() }
 
         transposeDownBtn.setOnClickListener { setTranspose(transpose - 1) }
@@ -372,14 +373,21 @@ class MainActivity : AppCompatActivity() {
         container.addView(steps)
 
         val dlBtn = Button(this).apply {
-            text = "Open PC Downloads Page (GitHub)"
+            text = "Download Latest Release (PC/Mac/Linux)"
             isAllCaps = false
             setOnClickListener { openUrl(DonationConfig.RELEASES_URL) }
         }
         container.addView(dlBtn)
 
+        val repoBtn = Button(this).apply {
+            text = "Open GitHub Repository"
+            isAllCaps = false
+            setOnClickListener { openUrl(DonationConfig.GITHUB_REPO_URL) }
+        }
+        container.addView(repoBtn)
+
         val copyBtn = Button(this).apply {
-            text = "Copy Download URL for PC"
+            text = "Copy Latest Download Link"
             isAllCaps = false
             setOnClickListener {
                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -388,6 +396,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
         container.addView(copyBtn)
+
+        val shareBtn = Button(this).apply {
+            text = "Share Download Link to PC"
+            isAllCaps = false
+            setOnClickListener {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "MidiLAN Host PC Receiver Download")
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        "Download the latest MidiLAN Receiver for Linux, macOS, or Windows:\n${DonationConfig.RELEASES_URL}\n\nGitHub Repo:\n${DonationConfig.GITHUB_REPO_URL}"
+                    )
+                }
+                startActivity(Intent.createChooser(shareIntent, "Send MidiLAN PC download link"))
+            }
+        }
+        container.addView(shareBtn)
 
         AlertDialog.Builder(this)
             .setTitle("Host PC Install Guide")

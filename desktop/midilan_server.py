@@ -15,7 +15,7 @@ from tkinter import scrolledtext, ttk
 from donations import BUY_ME_A_COFFEE_URL, CRYPTO_WALLETS, GITHUB_REPO_URL, GITHUB_SPONSORS_URL
 from midi_backend import MidiOutputBackend
 
-APP_VERSION = "1.1.6"
+APP_VERSION = "1.1.7"
 DEFAULT_PORT = 5050
 DISCOVERY_MAGIC = b"MLAN_DISCOVER"
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]

@@ -153,6 +153,17 @@
                         app:backgroundTint="@color/accent_green"
                         app:cornerRadius="10dp" />
                 </LinearLayout>
+                <TextView
+                    android:id="@+id/pcInstallHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingVertical="4dp"
+                    android:text="Need the PC/Mac/Linux receiver? Tap for Install Guide &amp; Download Link →"
+                    android:textColor="@color/accent_blue"
+                    android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
