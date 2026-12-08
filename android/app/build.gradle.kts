@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId = "com.midilan.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.1.8"
+        versionCode = 9
+        versionName = "1.1.9"
     }
 
     signingConfigs {
