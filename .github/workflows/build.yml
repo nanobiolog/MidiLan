@@ -66,10 +66,16 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux
+            artifact_name: midilan-desktop-linux
           - os: macos-latest
-            platform: macos
+            platform: macos-arm64
+            artifact_name: midilan-desktop-macos-arm64
+          - os: macos-15-intel
+            platform: macos-intel
+            artifact_name: midilan-desktop-macos-intel
           - os: windows-latest
             platform: windows
+            artifact_name: midilan-desktop-windows
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
@@ -101,14 +107,25 @@ jobs:
             desktop/midilan_server.py
           tar -czf dist/MidiLAN-Linux-x64.tar.gz -C dist MidiLAN
 
-      - name: Build macOS app bundle
-        if: matrix.platform == 'macos'
+      - name: Build macOS app bundle (Apple Silicon)
+        if: matrix.platform == 'macos-arm64'
         run: |
           pyinstaller --noconfirm --windowed --name MidiLAN \
             --paths desktop \
             --add-data "assets/midilan-icon.png:assets" \
             desktop/midilan_server.py
-          ditto -c -k --sequesterRsrc --keepParent dist/MidiLAN.app dist/MidiLAN-macOS.zip
+          codesign --force --deep --sign - dist/MidiLAN.app
+          ditto -c -k --sequesterRsrc --keepParent dist/MidiLAN.app dist/MidiLAN-macOS-AppleSilicon.zip
+
+      - name: Build macOS app bundle (Intel x86_64)
+        if: matrix.platform == 'macos-intel'
+        run: |
+          pyinstaller --noconfirm --windowed --name MidiLAN \
+            --paths desktop \
+            --add-data "assets/midilan-icon.png:assets" \
+            desktop/midilan_server.py
+          codesign --force --deep --sign - dist/MidiLAN.app
+          ditto -c -k --sequesterRsrc --keepParent dist/MidiLAN.app dist/MidiLAN-macOS-Intel.zip
 
       - name: Build Windows executable
         if: matrix.platform == 'windows'
@@ -127,12 +144,19 @@ jobs:
           name: midilan-desktop-linux
           path: dist/MidiLAN-Linux-x64.tar.gz
 
-      - name: Upload Desktop Artifact (macOS)
-        if: matrix.platform == 'macos'
+      - name: Upload Desktop Artifact (macOS Apple Silicon)
+        if: matrix.platform == 'macos-arm64'
         uses: actions/upload-artifact@v4
         with:
-          name: midilan-desktop-macos
-          path: dist/MidiLAN-macOS.zip
+          name: ${{ matrix.artifact_name }}
+          path: dist/MidiLAN-macOS-AppleSilicon.zip
+
+      - name: Upload Desktop Artifact (macOS Intel)
+        if: matrix.platform == 'macos-intel'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/MidiLAN-macOS-Intel.zip
 
       - name: Upload Desktop Artifact (Windows)
         if: matrix.platform == 'windows'

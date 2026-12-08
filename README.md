@@ -55,12 +55,16 @@ bash desktop/install.sh
 ```
 > If UFW firewall is enabled: `sudo ufw allow 5050/udp`
 
-#### macOS
+#### macOS (Intel & Apple Silicon)
 ```bash
-# Install python-rtmidi + create Desktop launcher:
+# Run from source (installs python-rtmidi + creates Desktop launcher):
 bash desktop/install.sh
 ```
-Or download `MidiLAN-macOS.zip` from Releases. A virtual CoreMIDI port named **`MidiLAN Out`** appears automatically in Logic Pro, Ableton Live, GarageBand, Reaper, and Bitwig.
+Or download from Releases:
+- **Intel MacBook (`x86_64`)**: `MidiLAN-macOS-Intel.zip`
+- **Apple Silicon (`M1/M2/M3/M4`)**: `MidiLAN-macOS-AppleSilicon.zip`
+
+> **First launch on macOS:** If Gatekeeper says the app is from an unidentified developer, run `xattr -cr MidiLAN.app` (or Right-click → **Open**). A virtual CoreMIDI port named **`MidiLAN Out`** appears automatically in Logic Pro, Ableton Live, GarageBand, Reaper, and Bitwig.
 
 #### Windows
 1. Install [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) and create a virtual port (e.g. `MidiLAN`).
@@ -100,4 +104,4 @@ MidiLAN is 100% free and open-source. If it saves you from buying a wireless MID
 
 - ☕ **Buy Me a Coffee**: https://buymeacoffee.com/nanobiolog
 - ♥ **GitHub Sponsors**: https://github.com/sponsors/nanobiolog
-- **Crypto**: Open the **♥ Support** button inside the Android or Desktop app to copy wallet addresses (editable in `desktop/donations.py` and `android/.../DonationConfig.kt`).
+- **Polygon / EVM (POL, USDC, USDT)**: `0xfb9558be3e9b957679d6f3133e4509378b7cdd65` (low fees; also 1-click copyable inside the Desktop app)
