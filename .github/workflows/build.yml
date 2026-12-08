@@ -207,3 +207,29 @@ jobs:
         with:
           files: release-assets/*
           generate_release_notes: true
+
+  play-store-release:
+    needs: [ build-android ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download signed Play Store AAB
+        if: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: midilan-playstore-aab
+          path: playstore-aab
+
+      - name: Upload AAB to Google Play Store (Production)
+        if: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.midilan.app
+          releaseFiles: playstore-aab/MidiLAN-playstore.aab
+          track: production
+          status: completed
+
+      - name: Skip Play Store upload if secret not configured
+        if: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON == '' }}
+        run: echo "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON secret not set; skipping automatic Google Play upload."
