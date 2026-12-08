@@ -233,11 +233,23 @@ jobs:
           path: playstore-aab
 
       - name: Upload AAB to Google Play Store (Production)
+        id: publish_completed
         if: steps.check.outputs.configured == 'true'
+        continue-on-error: true
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.midilan.app
           releaseFiles: playstore-aab/MidiLAN-playstore.aab
-          track: production
+          tracks: production
           status: completed
+
+      - name: Fallback to Draft Release (if app is still a draft on Play Console)
+        if: steps.check.outputs.configured == 'true' && steps.publish_completed.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.midilan.app
+          releaseFiles: playstore-aab/MidiLAN-playstore.aab
+          tracks: production
+          status: draft
