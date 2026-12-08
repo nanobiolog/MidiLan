@@ -1,7 +1,5 @@
 package com.midilan.app
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -22,7 +20,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
@@ -345,44 +342,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         val info = TextView(this).apply {
-            text = "MidiLAN is 100% free & open-source. Voluntary donations support ongoing development:"
+            text = "MidiLAN is 100% free and open-source — all features are unlocked for everyone.\n\nIf you enjoy the app and want to voluntarily tip the developer, you can buy me a coffee:"
             setPadding(0, 0, 0, 24)
         }
         container.addView(info)
 
         val bmcBtn = Button(this).apply {
             text = "☕ Buy Me a Coffee"
+            isAllCaps = false
             setOnClickListener { openUrl(DonationConfig.BUY_ME_A_COFFEE_URL) }
         }
         container.addView(bmcBtn)
 
         val ghBtn = Button(this).apply {
-            text = "♥ GitHub Sponsors"
-            setOnClickListener { openUrl(DonationConfig.GITHUB_SPONSORS_URL) }
+            text = "View Open-Source Project on GitHub"
+            isAllCaps = false
+            setOnClickListener { openUrl(DonationConfig.GITHUB_REPO_URL) }
         }
         container.addView(ghBtn)
 
-        val cryptoTitle = TextView(this).apply {
-            text = "\nCrypto (tap to copy address):"
-            setPadding(0, 12, 0, 8)
-        }
-        container.addView(cryptoTitle)
-
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        for ((coin, addr) in DonationConfig.CRYPTO_WALLETS) {
-            val btn = Button(this).apply {
-                text = "Copy $coin"
-                isAllCaps = false
-                setOnClickListener {
-                    clipboard.setPrimaryClip(ClipData.newPlainText(coin, addr))
-                    Toast.makeText(this@MainActivity, "Copied $coin address", Toast.LENGTH_SHORT).show()
-                }
-            }
-            container.addView(btn)
-        }
-
         AlertDialog.Builder(this)
-            .setTitle("Support MidiLAN")
+            .setTitle("Support the Developer")
             .setView(container)
             .setPositiveButton("Close", null)
             .show()

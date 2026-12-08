@@ -37,7 +37,7 @@
                 android:layout_marginEnd="8dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="♥ Support"
+                android:text="☕ Coffee"
                 android:textColor="@color/bg_dark"
                 android:textSize="12sp"
                 app:backgroundTint="@color/accent_amber"

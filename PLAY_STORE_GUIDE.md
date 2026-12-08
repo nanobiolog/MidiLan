@@ -26,13 +26,10 @@ In **GitHub Repo → Settings → Secrets and variables → Actions**, add:
 
 When these 4 secrets are set, every tagged release (`v*`) automatically signs both `app-release.aab` (for Google Play) and `app-release.apk` (for direct sideloading).
 
-## 3. Update Donation Links & Crypto Addresses
-Before releasing, update your personal links and wallet addresses in:
-- `android/app/src/main/java/com/midilan/app/DonationConfig.kt`
-- `desktop/donations.py`
-- `.github/FUNDING.yml`
-
-> **Google Play Policy Note:** Voluntary external donation links (Buy Me a Coffee, GitHub Sponsors, Crypto) are permitted only if they do **not** unlock paid features or digital goods inside the app. MidiLAN keeps 100% of features free for everyone.
+## 3. Google Play Payments, Buy Me a Coffee & Crypto Compliance
+- **Crypto is excluded from the Android app**: Google Play's Payments and Cryptocurrency/Financial Features policies prohibit collecting crypto tips inside Play Store apps without financial declarations/licensing. Crypto wallet addresses are kept **only** in the Desktop app (`desktop/donations.py`) and GitHub README.
+- **Buy Me a Coffee (`https://buymeacoffee.com/nanobiolog`)**: Wired to the **☕ Coffee** button in the Android app and framed strictly as voluntary developer support (not a charitable "donation", which Google reserves for verified 501(c)(3) non-profits) with **zero in-app unlocks or perks**.
+- **Important Fallback**: If a Google Play automated reviewer ever flags the external Buy Me a Coffee link, the 100%-safe alternative is either removing the external link from the Play Store flavor or adding a Google Play Billing consumable "Tip Jar" product.
 
 ## 4. Upload to Google Play Console
 1. Create a new app in [Google Play Console](https://play.google.com/console) with package ID `com.midilan.app` (change `applicationId` in `android/app/build.gradle.kts` if you want a different package name).
