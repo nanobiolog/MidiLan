@@ -1,5 +1,7 @@
 package com.midilan.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -20,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
@@ -40,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var transposeUpBtn: Button
     private lateinit var transposeText: TextView
     private lateinit var panicBtn: Button
+    private lateinit var guideBtn: Button
     private lateinit var donateBtn: Button
     private lateinit var pianoView: PianoKeyboardView
     private lateinit var octDownBtn: Button
@@ -90,6 +94,7 @@ class MainActivity : AppCompatActivity() {
         transposeUpBtn = findViewById(R.id.transposeUpBtn)
         transposeText = findViewById(R.id.transposeText)
         panicBtn = findViewById(R.id.panicBtn)
+        guideBtn = findViewById(R.id.guideBtn)
         donateBtn = findViewById(R.id.donateBtn)
         pianoView = findViewById(R.id.pianoView)
         octDownBtn = findViewById(R.id.octDownBtn)
@@ -128,6 +133,7 @@ class MainActivity : AppCompatActivity() {
         discoverBtn.setOnClickListener { runDiscovery() }
         streamBtn.setOnClickListener { toggleStreaming() }
         refreshUsbBtn.setOnClickListener { scanAndOpenUsbMidi() }
+        guideBtn.setOnClickListener { showPcGuideDialog() }
         donateBtn.setOnClickListener { showDonateDialog() }
 
         transposeDownBtn.setOnClickListener { setTranspose(transpose - 1) }
@@ -333,6 +339,61 @@ class MainActivity : AppCompatActivity() {
         val name = props.getString(MidiDeviceInfo.PROPERTY_NAME)
         val mfg = props.getString(MidiDeviceInfo.PROPERTY_MANUFACTURER)
         return listOfNotNull(mfg, product ?: name).joinToString(" ").ifBlank { "MIDI Device #${info.id}" }
+    }
+
+    private fun showPcGuideDialog() {
+        val scroll = ScrollView(this)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 28, 48, 16)
+        }
+        scroll.addView(container)
+
+        val steps = TextView(this).apply {
+            text = """
+                1. Download MidiLAN Receiver on your PC from the public GitHub Releases page:
+                   • Ubuntu / Linux: MidiLAN-Linux-x64.tar.gz (or run python3 desktop/midilan_server.py)
+                   • macOS (Intel): MidiLAN-macOS-Intel.zip
+                   • macOS (Apple Silicon M1–M4): MidiLAN-macOS-AppleSilicon.zip
+                   • Windows: MidiLAN-Windows.exe (+ install loopMIDI)
+
+                2. Launch MidiLAN Receiver on your PC and make sure both your phone and PC are on the same Wi-Fi network.
+                   • Linux firewall: sudo ufw allow 5050/udp
+                   • macOS first launch: Right-click → Open (or run: xattr -cr MidiLAN.app)
+
+                3. Plug your USB MIDI piano into your phone with a USB OTG cable (or use the built-in Digital Piano).
+
+                4. Tap "Auto-Discover" → "Start Streaming" in this app.
+
+                5. In your DAW (Ardour, Reaper, Logic, Ableton, FL Studio, Bitwig), select "MidiLAN Out" (or your loopMIDI port on Windows) as MIDI Input.
+            """.trimIndent()
+            setPadding(0, 0, 0, 20)
+        }
+        container.addView(steps)
+
+        val dlBtn = Button(this).apply {
+            text = "Open PC Downloads Page (GitHub)"
+            isAllCaps = false
+            setOnClickListener { openUrl(DonationConfig.RELEASES_URL) }
+        }
+        container.addView(dlBtn)
+
+        val copyBtn = Button(this).apply {
+            text = "Copy Download URL for PC"
+            isAllCaps = false
+            setOnClickListener {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("MidiLAN Releases", DonationConfig.RELEASES_URL))
+                Toast.makeText(this@MainActivity, "Copied ${DonationConfig.RELEASES_URL}", Toast.LENGTH_SHORT).show()
+            }
+        }
+        container.addView(copyBtn)
+
+        AlertDialog.Builder(this)
+            .setTitle("Host PC Install Guide")
+            .setView(scroll)
+            .setPositiveButton("Got It", null)
+            .show()
     }
 
     private fun showDonateDialog() {
