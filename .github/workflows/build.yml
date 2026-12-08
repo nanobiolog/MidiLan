@@ -107,11 +107,23 @@ jobs:
             desktop/midilan_server.py
           tar -czf dist/MidiLAN-Linux-x64.tar.gz -C dist MidiLAN
 
+      - name: Generate macOS .icns icon from midilan-icon.png
+        if: startsWith(matrix.platform, 'macos')
+        run: |
+          mkdir -p MidiLAN.iconset
+          for sz in 16 32 128 256 512; do
+            sips -z $sz $sz assets/midilan-icon.png --out "MidiLAN.iconset/icon_${sz}x${sz}.png" >/dev/null
+            sz2=$((sz * 2))
+            sips -z $sz2 $sz2 assets/midilan-icon.png --out "MidiLAN.iconset/icon_${sz}x${sz}@2x.png" >/dev/null
+          done
+          iconutil -c icns MidiLAN.iconset -o assets/midilan-icon.icns
+
       - name: Build macOS app bundle (Apple Silicon)
         if: matrix.platform == 'macos-arm64'
         run: |
           pyinstaller --noconfirm --windowed --name MidiLAN \
             --paths desktop \
+            --icon assets/midilan-icon.icns \
             --add-data "assets/midilan-icon.png:assets" \
             desktop/midilan_server.py
           codesign --force --deep --sign - dist/MidiLAN.app
@@ -122,6 +134,7 @@ jobs:
         run: |
           pyinstaller --noconfirm --windowed --name MidiLAN \
             --paths desktop \
+            --icon assets/midilan-icon.icns \
             --add-data "assets/midilan-icon.png:assets" \
             desktop/midilan_server.py
           codesign --force --deep --sign - dist/MidiLAN.app
