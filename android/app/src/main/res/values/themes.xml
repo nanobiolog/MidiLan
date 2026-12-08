@@ -1,8 +1,8 @@
 <resources>
-    <style name="Theme.MidiLAN" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.MidiLAN" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent_blue</item>
-        <item name="colorPrimaryVariant">@color/accent_blue</item>
-        <item name="colorOnPrimary">@color/text_primary</item>
+        <item name="colorOnPrimary">@color/bg_dark</item>
+        <item name="colorSurface">@color/card_dark</item>
         <item name="android:statusBarColor">@color/bg_dark</item>
         <item name="android:navigationBarColor">@color/bg_dark</item>
         <item name="android:windowBackground">@color/bg_dark</item>

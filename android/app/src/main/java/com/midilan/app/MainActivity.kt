@@ -1,26 +1,34 @@
 package com.midilan.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
 import android.media.midi.MidiDevice
 import android.media.midi.MidiDeviceInfo
 import android.media.midi.MidiManager
 import android.media.midi.MidiOutputPort
 import android.media.midi.MidiReceiver
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var midiManager: MidiManager
+    private var midiManager: MidiManager? = null
     private lateinit var bridge: MidiUdpBridge
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -31,7 +39,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var streamBtn: Button
     private lateinit var usbDeviceText: TextView
     private lateinit var refreshUsbBtn: Button
-    private lateinit var testNoteBtn: Button
+    private lateinit var transposeDownBtn: Button
+    private lateinit var transposeUpBtn: Button
+    private lateinit var transposeText: TextView
+    private lateinit var panicBtn: Button
+    private lateinit var donateBtn: Button
+    private lateinit var pianoView: PianoKeyboardView
+    private lateinit var octDownBtn: Button
+    private lateinit var octUpBtn: Button
+    private lateinit var octText: TextView
+    private lateinit var sustainBtn: Button
+    private lateinit var velLabel: TextView
+    private lateinit var velSeek: SeekBar
     private lateinit var packetCountText: TextView
     private lateinit var logText: TextView
     private lateinit var logScroll: ScrollView
@@ -39,6 +58,9 @@ class MainActivity : AppCompatActivity() {
     private var openDevice: MidiDevice? = null
     private val openPorts = mutableListOf<MidiOutputPort>()
     private var packetCount = 0L
+    private var transpose = 0
+    private var sustainOn = false
+    private var keyVelocity = 100
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
@@ -67,7 +89,18 @@ class MainActivity : AppCompatActivity() {
         streamBtn = findViewById(R.id.streamBtn)
         usbDeviceText = findViewById(R.id.usbDeviceText)
         refreshUsbBtn = findViewById(R.id.refreshUsbBtn)
-        testNoteBtn = findViewById(R.id.testNoteBtn)
+        transposeDownBtn = findViewById(R.id.transposeDownBtn)
+        transposeUpBtn = findViewById(R.id.transposeUpBtn)
+        transposeText = findViewById(R.id.transposeText)
+        panicBtn = findViewById(R.id.panicBtn)
+        donateBtn = findViewById(R.id.donateBtn)
+        pianoView = findViewById(R.id.pianoView)
+        octDownBtn = findViewById(R.id.octDownBtn)
+        octUpBtn = findViewById(R.id.octUpBtn)
+        octText = findViewById(R.id.octText)
+        sustainBtn = findViewById(R.id.sustainBtn)
+        velLabel = findViewById(R.id.velLabel)
+        velSeek = findViewById(R.id.velSeek)
         packetCountText = findViewById(R.id.packetCountText)
         logText = findViewById(R.id.logText)
         logScroll = findViewById(R.id.logScroll)
@@ -92,37 +125,106 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        midiManager = getSystemService(Context.MIDI_SERVICE) as MidiManager
-        midiManager.registerDeviceCallback(deviceCallback, mainHandler)
+        midiManager = getSystemService(Context.MIDI_SERVICE) as? MidiManager
+        midiManager?.registerDeviceCallback(deviceCallback, mainHandler)
 
         discoverBtn.setOnClickListener { runDiscovery() }
         streamBtn.setOnClickListener { toggleStreaming() }
         refreshUsbBtn.setOnClickListener { scanAndOpenUsbMidi() }
-        testNoteBtn.setOnClickListener { sendTestNote() }
+        donateBtn.setOnClickListener { showDonateDialog() }
+
+        transposeDownBtn.setOnClickListener { setTranspose(transpose - 1) }
+        transposeUpBtn.setOnClickListener { setTranspose(transpose + 1) }
+        panicBtn.setOnClickListener { sendPanic() }
+
+        octDownBtn.setOnClickListener {
+            pianoView.baseOctave -= 1
+            octText.text = "C${pianoView.baseOctave}"
+        }
+        octUpBtn.setOnClickListener {
+            pianoView.baseOctave += 1
+            octText.text = "C${pianoView.baseOctave}"
+        }
+        sustainBtn.setOnClickListener { toggleSustain() }
+
+        velSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                keyVelocity = 20 + progress
+                velLabel.text = "Velocity: $keyVelocity"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        pianoView.onNoteOn = { note ->
+            ensureStreamingIfConfigured()
+            sendWithTranspose(byteArrayOf(0x90.toByte(), note.toByte(), keyVelocity.toByte()))
+        }
+        pianoView.onNoteOff = { note ->
+            sendWithTranspose(byteArrayOf(0x80.toByte(), note.toByte(), 0))
+        }
 
         scanAndOpenUsbMidi()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        midiManager.unregisterDeviceCallback(deviceCallback)
+        midiManager?.unregisterDeviceCallback(deviceCallback)
         closeCurrentMidiDevice()
         stopStreaming()
     }
 
-    private fun toggleStreaming() {
-        if (bridge.isRunning()) {
-            stopStreaming()
-        } else {
+    private fun setTranspose(value: Int) {
+        transpose = value.coerceIn(-12, 12)
+        transposeText.text = "Tr: ${if (transpose > 0) "+$transpose" else "$transpose"}"
+    }
+
+    private fun toggleSustain() {
+        sustainOn = !sustainOn
+        ensureStreamingIfConfigured()
+        val v = if (sustainOn) 127 else 0
+        bridge.sendMidi(byteArrayOf(0xB0.toByte(), 64, v.toByte()))
+        sustainBtn.backgroundTintList = ColorStateList.valueOf(
+            if (sustainOn) 0xFF2563EB.toInt() else 0xFF334155.toInt()
+        )
+    }
+
+    private fun sendPanic() {
+        pianoView.releaseAll()
+        if (sustainOn) toggleSustain()
+        for (ch in 0..15) {
+            bridge.sendMidi(byteArrayOf((0xB0 or ch).toByte(), 120, 0))
+            bridge.sendMidi(byteArrayOf((0xB0 or ch).toByte(), 123, 0))
+        }
+        appendLog("PANIC: All Notes Off sent.")
+    }
+
+    private fun ensureStreamingIfConfigured() {
+        if (!bridge.isRunning() && ipInput.text.toString().trim().isNotEmpty()) {
             startStreaming()
         }
+    }
+
+    private fun sendWithTranspose(raw: ByteArray) {
+        if (raw.isEmpty()) return
+        val out = raw.copyOf()
+        val type = out[0].toInt() and 0xF0
+        if (transpose != 0 && (type == 0x80 || type == 0x90 || type == 0xA0) && out.size >= 3) {
+            val n = ((out[1].toInt() and 0x7F) + transpose).coerceIn(0, 127)
+            out[1] = n.toByte()
+        }
+        bridge.sendMidi(out)
+    }
+
+    private fun toggleStreaming() {
+        if (bridge.isRunning()) stopStreaming() else startStreaming()
     }
 
     private fun startStreaming() {
         val host = ipInput.text.toString().trim()
         val port = portInput.text.toString().trim().toIntOrNull()
         if (host.isEmpty() || port == null || port !in 1..65535) {
-            appendLog("Enter a valid PC IP and UDP port.")
+            appendLog("Enter a valid PC IP and UDP port (or tap Auto-Discover).")
             return
         }
 
@@ -136,7 +238,7 @@ class MainActivity : AppCompatActivity() {
         statusBadge.text = "● STREAMING"
         statusBadge.setTextColor(0xFF4ADE80.toInt())
         streamBtn.text = "Stop Streaming"
-        streamBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFFDC2626.toInt())
+        streamBtn.backgroundTintList = ColorStateList.valueOf(0xFFDC2626.toInt())
         ipInput.isEnabled = false
         portInput.isEnabled = false
         appendLog("Streaming UDP -> $host:$port")
@@ -146,9 +248,9 @@ class MainActivity : AppCompatActivity() {
         bridge.stop()
         releaseLocks()
         statusBadge.text = "● IDLE"
-        statusBadge.setTextColor(0xFFA1A1AA.toInt())
+        statusBadge.setTextColor(0xFF94A3B8.toInt())
         streamBtn.text = "Start Streaming"
-        streamBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF16A34A.toInt())
+        streamBtn.backgroundTintList = ColorStateList.valueOf(0xFF16A34A.toInt())
         ipInput.isEnabled = true
         portInput.isEnabled = true
     }
@@ -182,23 +284,17 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun sendTestNote() {
-        if (!bridge.isRunning()) {
-            startStreaming()
-            if (!bridge.isRunning()) return
-        }
-        bridge.sendMidi(byteArrayOf(0x90.toByte(), 60, 100))
-        mainHandler.postDelayed({
-            bridge.sendMidi(byteArrayOf(0x80.toByte(), 60, 0))
-        }, 250)
-    }
-
     @Suppress("DEPRECATION")
     private fun scanAndOpenUsbMidi() {
-        val devices = midiManager.devices
+        val mgr = midiManager
+        if (mgr == null) {
+            usbDeviceText.text = "USB MIDI unavailable (use Digital Piano below)"
+            return
+        }
+        val devices = mgr.devices
         val target = devices.firstOrNull { it.outputPortCount > 0 }
         if (target == null) {
-            usbDeviceText.text = "No USB MIDI device connected (plug piano via OTG)"
+            usbDeviceText.text = "No USB MIDI keyboard detected (plug via OTG)"
             return
         }
 
@@ -206,7 +302,7 @@ class MainActivity : AppCompatActivity() {
         usbDeviceText.text = "Connected: $label"
         closeCurrentMidiDevice()
 
-        midiManager.openDevice(target, { device ->
+        mgr.openDevice(target, { device ->
             if (device == null) {
                 appendLog("Failed to open MIDI device: $label")
                 return@openDevice
@@ -217,7 +313,7 @@ class MainActivity : AppCompatActivity() {
                 port.connect(object : MidiReceiver() {
                     override fun onSend(msg: ByteArray, offset: Int, count: Int, timestamp: Long) {
                         if (count > 0) {
-                            bridge.sendMidi(msg.copyOfRange(offset, offset + count))
+                            sendWithTranspose(msg.copyOfRange(offset, offset + count))
                         }
                     }
                 })
@@ -240,6 +336,62 @@ class MainActivity : AppCompatActivity() {
         val name = props.getString(MidiDeviceInfo.PROPERTY_NAME)
         val mfg = props.getString(MidiDeviceInfo.PROPERTY_MANUFACTURER)
         return listOfNotNull(mfg, product ?: name).joinToString(" ").ifBlank { "MIDI Device #${info.id}" }
+    }
+
+    private fun showDonateDialog() {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 32, 48, 16)
+        }
+
+        val info = TextView(this).apply {
+            text = "MidiLAN is 100% free & open-source. Voluntary donations support ongoing development:"
+            setPadding(0, 0, 0, 24)
+        }
+        container.addView(info)
+
+        val bmcBtn = Button(this).apply {
+            text = "☕ Buy Me a Coffee"
+            setOnClickListener { openUrl(DonationConfig.BUY_ME_A_COFFEE_URL) }
+        }
+        container.addView(bmcBtn)
+
+        val ghBtn = Button(this).apply {
+            text = "♥ GitHub Sponsors"
+            setOnClickListener { openUrl(DonationConfig.GITHUB_SPONSORS_URL) }
+        }
+        container.addView(ghBtn)
+
+        val cryptoTitle = TextView(this).apply {
+            text = "\nCrypto (tap to copy address):"
+            setPadding(0, 12, 0, 8)
+        }
+        container.addView(cryptoTitle)
+
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        for ((coin, addr) in DonationConfig.CRYPTO_WALLETS) {
+            val btn = Button(this).apply {
+                text = "Copy $coin"
+                isAllCaps = false
+                setOnClickListener {
+                    clipboard.setPrimaryClip(ClipData.newPlainText(coin, addr))
+                    Toast.makeText(this@MainActivity, "Copied $coin address", Toast.LENGTH_SHORT).show()
+                }
+            }
+            container.addView(btn)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Support MidiLAN")
+            .setView(container)
+            .setPositiveButton("Close", null)
+            .show()
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
     }
 
     private fun acquireLocks() {
@@ -266,7 +418,7 @@ class MainActivity : AppCompatActivity() {
         val current = logText.text.toString()
         val lines = (current.lines() + line).takeLast(120)
         logText.text = lines.joinToString("\n")
-        logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
+        logScroll.post { logScroll.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
     private fun formatMidi(data: ByteArray): String {
