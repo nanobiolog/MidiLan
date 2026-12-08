@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.midilan.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.midilan.app"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 9
-        versionName = "1.1.9"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "1.1.10"
     }
 
     signingConfigs {
