@@ -48,16 +48,22 @@ jobs:
 
       - name: Stage Android artifacts
         run: |
-          mkdir -p android-out
-          cp android/app/build/outputs/apk/debug/app-debug.apk android-out/MidiLAN-debug.apk
-          cp android/app/build/outputs/apk/release/app-release.apk android-out/MidiLAN-release.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab android-out/MidiLAN-playstore.aab
+          mkdir -p android-public android-private
+          cp android/app/build/outputs/apk/release/app-release.apk android-public/MidiLAN-release.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab android-private/MidiLAN-playstore.aab
+          cp android/app/build/outputs/apk/debug/app-debug.apk android-private/MidiLAN-debug.apk
 
-      - name: Upload Android Artifacts
+      - name: Upload Public Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: midilan-android
-          path: android-out/*
+          name: midilan-android-release
+          path: android-public/*
+
+      - name: Upload Play Store AAB & Debug APK (Actions Only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: midilan-playstore-aab
+          path: android-private/*
 
   build-desktop:
     strategy:
@@ -183,11 +189,18 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - name: Download all artifacts
+      - name: Download public release artifacts only
         uses: actions/download-artifact@v4
         with:
+          pattern: midilan-desktop-*
           path: release-assets
           merge-multiple: true
+
+      - name: Download public Android Release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: midilan-android-release
+          path: release-assets
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
