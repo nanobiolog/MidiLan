@@ -15,7 +15,7 @@ from tkinter import scrolledtext, ttk
 from donations import BUY_ME_A_COFFEE_URL, CRYPTO_WALLETS, GITHUB_REPO_URL, GITHUB_SPONSORS_URL
 from midi_backend import MidiOutputBackend
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.4"
 DEFAULT_PORT = 5050
 DISCOVERY_MAGIC = b"MLAN_DISCOVER"
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -326,6 +326,45 @@ class PianoKeyboardWidget(tk.Canvas):
         self._mouse_note = None
 
 
+class StudioButton(tk.Label):
+    """Cross-platform colored button (fixes macOS Aqua ignoring tk.Button bg color)."""
+
+    def __init__(self, parent, text: str, command, bg: str = "#334155", fg: str = "#f8fafc",
+                 padx: int = 10, pady: int = 4, font=("Sans", 9, "bold"), **kwargs):
+        super().__init__(
+            parent, text=text, bg=bg, fg=fg, padx=padx, pady=pady,
+            font=font, cursor="hand2", relief=tk.FLAT, bd=0, **kwargs
+        )
+        self._command = command
+        self._enabled = True
+        self._bg = bg
+        self.bind("<Button-1>", self._on_click)
+        self.bind("<Enter>", self._on_enter)
+        self.bind("<Leave>", self._on_leave)
+
+    def _on_click(self, _event) -> None:
+        if self._enabled and self._command:
+            self._command()
+
+    def _on_enter(self, _event) -> None:
+        if self._enabled:
+            super().configure(relief=tk.RAISED)
+
+    def _on_leave(self, _event) -> None:
+        super().configure(relief=tk.FLAT)
+
+    def configure(self, cnf=None, **kw):
+        if "bg" in kw:
+            self._bg = kw["bg"]
+        if "state" in kw:
+            st = kw.pop("state")
+            self._enabled = (st != tk.DISABLED)
+            kw["cursor"] = "hand2" if self._enabled else "arrow"
+        return super().configure(cnf, **kw)
+
+    config = configure
+
+
 class MidiLanApp:
     """Studio Tkinter GUI for the MidiLAN Cross-Platform Desktop Receiver."""
 
@@ -374,6 +413,13 @@ class MidiLanApp:
         style.configure("Header.TLabel", font=("Sans", 15, "bold"), foreground="#f8fafc", background="#0f172a")
         style.configure("Muted.TLabel", foreground="#94a3b8", font=("Sans", 9), background="#0f172a")
         style.configure("TCombobox", fieldbackground="#0f172a", background="#334155", foreground="#f8fafc")
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", "#0f172a"), ("disabled", "#1e293b")],
+            foreground=[("readonly", "#f8fafc"), ("disabled", "#94a3b8")],
+            selectbackground=[("readonly", "#0f172a")],
+            selectforeground=[("readonly", "#f8fafc")],
+        )
 
         main = ttk.Frame(self.root, padding=14)
         main.pack(fill=tk.BOTH, expand=True)
@@ -385,10 +431,10 @@ class MidiLanApp:
         ttk.Label(hdr, text="MidiLAN Receiver", style="Header.TLabel").pack(side=tk.LEFT)
         ttk.Label(hdr, text=f"v{APP_VERSION}", style="Muted.TLabel").pack(side=tk.LEFT, padx=(8, 0), pady=(4, 0))
 
-        tk.Button(
+        StudioButton(
             hdr, text="♥ Support / Donate", command=self._open_donate_dialog,
-            bg="#f59e0b", fg="#09090b", relief=tk.FLAT, padx=10, pady=3,
-            font=("Sans", 9, "bold"), cursor="hand2"
+            bg="#f59e0b", fg="#09090b", padx=10, pady=4,
+            font=("Sans", 9, "bold")
         ).pack(side=tk.RIGHT, padx=(8, 0))
 
         self.status_lbl = tk.Label(
@@ -443,15 +489,15 @@ class MidiLanApp:
         )
         self.port_combo.pack(side=tk.LEFT, padx=(6, 6))
 
-        tk.Button(
+        StudioButton(
             port_row, text="↻", command=self._refresh_midi_ports,
-            bg="#334155", fg="#f8fafc", relief=tk.FLAT, padx=6, pady=2, cursor="hand2"
+            bg="#334155", fg="#f8fafc", padx=8, pady=3
         ).pack(side=tk.LEFT, padx=(0, 8))
 
-        self.toggle_btn = tk.Button(
+        self.toggle_btn = StudioButton(
             port_row, text="Stop", command=self._toggle_server,
-            bg="#dc2626", fg="#ffffff", relief=tk.FLAT, padx=12, pady=3,
-            font=("Sans", 9, "bold"), cursor="hand2"
+            bg="#dc2626", fg="#ffffff", padx=12, pady=4,
+            font=("Sans", 9, "bold")
         )
         self.toggle_btn.pack(side=tk.RIGHT)
 
@@ -489,10 +535,10 @@ class MidiLanApp:
             troughcolor="#0f172a", highlightthickness=0, command=lambda _v: self._sync_processor()
         ).pack(side=tk.LEFT, padx=(4, 10))
 
-        tk.Button(
+        StudioButton(
             tools, text="PANIC (All Notes Off)", command=self._panic,
-            bg="#b91c1c", fg="#ffffff", relief=tk.FLAT, padx=10, pady=4,
-            font=("Sans", 9, "bold"), cursor="hand2"
+            bg="#b91c1c", fg="#ffffff", padx=10, pady=4,
+            font=("Sans", 9, "bold")
         ).pack(side=tk.RIGHT)
 
         # Digital Keyboard Card
@@ -507,10 +553,10 @@ class MidiLanApp:
             bg="#1e293b", fg="#e2e8f0", font=("Sans", 9, "bold")
         ).pack(side=tk.LEFT)
 
-        self.sustain_btn = tk.Button(
+        self.sustain_btn = StudioButton(
             kb_hdr, text="Sustain: OFF", command=self._toggle_sustain,
-            bg="#334155", fg="#e2e8f0", relief=tk.FLAT, padx=8, pady=2,
-            font=("Sans", 8, "bold"), cursor="hand2"
+            bg="#334155", fg="#e2e8f0", padx=8, pady=3,
+            font=("Sans", 8, "bold")
         )
         self.sustain_btn.pack(side=tk.RIGHT, padx=(6, 0))
 
@@ -521,15 +567,15 @@ class MidiLanApp:
         ).pack(side=tk.RIGHT, padx=(4, 8))
         tk.Label(kb_hdr, text="Key Vel:", bg="#1e293b", fg="#94a3b8", font=("Sans", 8)).pack(side=tk.RIGHT)
 
-        tk.Button(
+        StudioButton(
             kb_hdr, text="Oct +", command=lambda: self._shift_octave(1),
-            bg="#334155", fg="#f8fafc", relief=tk.FLAT, padx=7, pady=1, font=("Sans", 8, "bold"), cursor="hand2"
+            bg="#334155", fg="#f8fafc", padx=8, pady=2, font=("Sans", 8, "bold")
         ).pack(side=tk.RIGHT, padx=(4, 8))
         self.oct_lbl = tk.Label(kb_hdr, text="C4", bg="#1e293b", fg="#38bdf8", font=("Monospace", 9, "bold"))
         self.oct_lbl.pack(side=tk.RIGHT, padx=4)
-        tk.Button(
+        StudioButton(
             kb_hdr, text="Oct -", command=lambda: self._shift_octave(-1),
-            bg="#334155", fg="#f8fafc", relief=tk.FLAT, padx=7, pady=1, font=("Sans", 8, "bold"), cursor="hand2"
+            bg="#334155", fg="#f8fafc", padx=8, pady=2, font=("Sans", 8, "bold")
         ).pack(side=tk.RIGHT)
 
         self.piano = PianoKeyboardWidget(kb_card, self._local_note_on, self._local_note_off)
@@ -539,9 +585,9 @@ class MidiLanApp:
         mon_hdr = ttk.Frame(main)
         mon_hdr.pack(fill=tk.X, pady=(0, 4))
         ttk.Label(mon_hdr, text="Live MIDI Monitor", style="Muted.TLabel").pack(side=tk.LEFT)
-        tk.Button(
+        StudioButton(
             mon_hdr, text="Clear Log", command=self._clear_log,
-            bg="#334155", fg="#e2e8f0", relief=tk.FLAT, padx=8, pady=2, font=("Sans", 8), cursor="hand2"
+            bg="#334155", fg="#e2e8f0", padx=8, pady=2, font=("Sans", 8)
         ).pack(side=tk.RIGHT)
 
         self.log_box = scrolledtext.ScrolledText(
@@ -766,19 +812,19 @@ class MidiLanApp:
         btn_row = tk.Frame(frame, bg="#0f172a")
         btn_row.pack(fill=tk.X, pady=(0, 12))
 
-        tk.Button(
+        StudioButton(
             btn_row, text="☕ Buy Me a Coffee", command=lambda: webbrowser.open(BUY_ME_A_COFFEE_URL),
-            bg="#f59e0b", fg="#09090b", relief=tk.FLAT, padx=12, pady=6, font=("Sans", 9, "bold"), cursor="hand2"
+            bg="#f59e0b", fg="#09090b", padx=12, pady=6, font=("Sans", 9, "bold")
         ).pack(side=tk.LEFT, padx=(0, 8))
 
-        tk.Button(
+        StudioButton(
             btn_row, text="♥ GitHub Sponsors", command=lambda: webbrowser.open(GITHUB_SPONSORS_URL),
-            bg="#db2777", fg="#ffffff", relief=tk.FLAT, padx=12, pady=6, font=("Sans", 9, "bold"), cursor="hand2"
+            bg="#db2777", fg="#ffffff", padx=12, pady=6, font=("Sans", 9, "bold")
         ).pack(side=tk.LEFT, padx=(0, 8))
 
-        tk.Button(
+        StudioButton(
             btn_row, text="GitHub Repo", command=lambda: webbrowser.open(GITHUB_REPO_URL),
-            bg="#334155", fg="#f8fafc", relief=tk.FLAT, padx=12, pady=6, font=("Sans", 9), cursor="hand2"
+            bg="#334155", fg="#f8fafc", padx=12, pady=6, font=("Sans", 9)
         ).pack(side=tk.LEFT)
 
         tk.Label(
@@ -798,9 +844,9 @@ class MidiLanApp:
                 win.clipboard_append(a)
                 status_var.set(f"Copied {c} address to clipboard!")
 
-            tk.Button(
+            StudioButton(
                 row, text="Copy", command=_copy, bg="#334155", fg="#f8fafc",
-                relief=tk.FLAT, padx=8, pady=1, font=("Sans", 8), cursor="hand2"
+                padx=8, pady=2, font=("Sans", 8)
             ).pack(side=tk.RIGHT)
 
         tk.Label(frame, textvariable=status_var, bg="#0f172a", fg="#4ade80", font=("Sans", 9)).pack(anchor="w", pady=(8, 0))
