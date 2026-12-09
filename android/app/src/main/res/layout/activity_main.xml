@@ -5,65 +5,65 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
+    android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
-        <!-- Header -->
+        <!-- Header Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingBottom="10dp">
+            android:paddingBottom="12dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="MidiLAN"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.02"
+                    android:text="MidiLAN"
+                    android:textColor="@color/text_primary"
+                    android:textSize="23sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Wireless MIDI Studio"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/midiLed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_status_pill"
+                android:fontFamily="monospace"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="MIDI"
+                android:textColor="@color/text_muted"
+                android:textSize="10sp"
                 android:textStyle="bold" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/guideBtn"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="PC Guide"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                app:backgroundTint="#334155"
-                app:cornerRadius="18dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/donateBtn"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="☕ Coffee"
-                android:textColor="@color/bg_dark"
-                android:textSize="12sp"
-                app:backgroundTint="@color/accent_amber"
-                app:cornerRadius="18dp" />
 
             <TextView
                 android:id="@+id/statusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@color/card_dark"
+                android:background="@drawable/bg_status_pill"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="5dp"
                 android:text="● IDLE"
@@ -72,12 +72,53 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- PC Target Card -->
+        <!-- Quick Utility Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/guideBtn"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="PC Setup Guide"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                app:backgroundTint="@color/btn_neutral"
+                app:cornerRadius="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/donateBtn"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="☕ Coffee"
+                android:textAllCaps="false"
+                android:textColor="@color/bg_dark"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/accent_amber"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+
+        <!-- Desktop Target & Background Streaming Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="@color/card_dark"
-            app:cardCornerRadius="14dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
             app:strokeColor="@color/card_stroke"
             app:strokeWidth="1dp">
 
@@ -85,75 +126,151 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Desktop DAW Target (Wi-Fi LAN)"
+                    android:letterSpacing="0.06"
+                    android:text="DESKTOP DAW TARGET (WI-FI LAN)"
                     android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal">
 
-                    <EditText
-                        android:id="@+id/ipInput"
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
                         android:hint="PC IP (e.g. 192.168.1.42)"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted" />
+                        android:textColorHint="@color/text_muted"
+                        app:boxBackgroundColor="@color/bg_dark"
+                        app:boxCornerRadiusBottomEnd="10dp"
+                        app:boxCornerRadiusBottomStart="10dp"
+                        app:boxCornerRadiusTopEnd="10dp"
+                        app:boxCornerRadiusTopStart="10dp"
+                        app:boxStrokeColor="@color/card_stroke"
+                        app:hintTextColor="@color/accent_blue">
 
-                    <EditText
-                        android:id="@+id/portInput"
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/ipInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text"
+                            android:singleLine="true"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:hint="Port"
-                        android:inputType="number"
-                        android:singleLine="true"
-                        android:text="5050"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted" />
+                        android:textColorHint="@color/text_muted"
+                        app:boxBackgroundColor="@color/bg_dark"
+                        app:boxCornerRadiusBottomEnd="10dp"
+                        app:boxCornerRadiusBottomStart="10dp"
+                        app:boxCornerRadiusTopEnd="10dp"
+                        app:boxCornerRadiusTopStart="10dp"
+                        app:boxStrokeColor="@color/card_stroke"
+                        app:hintTextColor="@color/accent_blue">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/portInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:singleLine="true"
+                            android:text="5050"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/discoverBtn"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:text="Auto-Discover"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
-                        app:backgroundTint="#334155"
-                        app:cornerRadius="10dp" />
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/btn_neutral"
+                        app:cornerRadius="12dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/streamBtn"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_marginStart="8dp"
-                        android:layout_weight="1"
+                        android:layout_weight="1.15"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:text="Start Streaming"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
                         app:backgroundTint="@color/accent_green"
-                        app:cornerRadius="10dp" />
+                        app:cornerRadius="12dp" />
                 </LinearLayout>
+
+                <!-- Background & Battery Optimization Strip -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_log_panel"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="8dp">
+
+                    <TextView
+                        android:id="@+id/backgroundStatusText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Background streaming ready (works with screen off)"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/batteryOptBtn"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="8dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="Allow Always"
+                        android:textAllCaps="false"
+                        android:textColor="@color/accent_amber"
+                        android:textSize="11sp"
+                        app:backgroundTint="@color/card_elevated"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/pcInstallHint"
                     android:layout_width="match_parent"
@@ -161,20 +278,21 @@
                     android:layout_marginTop="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:paddingVertical="4dp"
-                    android:text="Need the PC/Mac/Linux receiver? Tap for Install Guide &amp; Download Link →"
+                    android:paddingVertical="2dp"
+                    android:text="Need the PC/Mac/Linux receiver? Tap for Install Guide &amp; Download →"
                     android:textColor="@color/accent_blue"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- USB OTG & MIDI Tools Card -->
+        <!-- USB OTG MIDI & Performance Controls Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/card_dark"
-            app:cardCornerRadius="14dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
             app:strokeColor="@color/card_stroke"
             app:strokeWidth="1dp">
 
@@ -182,63 +300,92 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="USB OTG MIDI Piano &amp; Tools"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/usbDeviceText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="No USB MIDI device connected"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/usbStatusDot"
+                        android:layout_width="9dp"
+                        android:layout_height="9dp"
+                        android:background="@drawable/bg_dot" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="USB OTG MIDI PIANO"
+                            android:textColor="@color/text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/usbDeviceText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="No USB MIDI keyboard detected"
+                            android:textColor="@color/text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/refreshUsbBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="Rescan"
+                        android:textAllCaps="false"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        app:backgroundTint="@color/btn_neutral"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <!-- Controls Row: Transpose, Live Sustain Pedal, Panic -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/refreshUsbBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="Rescan USB"
-                        android:textAllCaps="false"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        app:backgroundTint="#334155"
-                        app:cornerRadius="10dp" />
-
-                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/transposeDownBtn"
-                        android:layout_width="42dp"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:padding="0dp"
-                        android:text="-"
+                        android:text="−"
                         android:textColor="@color/text_primary"
-                        app:backgroundTint="#334155"
+                        android:textSize="16sp"
+                        app:backgroundTint="@color/btn_neutral"
                         app:cornerRadius="10dp" />
 
                     <TextView
                         android:id="@+id/transposeText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingHorizontal="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="6dp"
                         android:text="Tr: 0"
                         android:textColor="@color/accent_blue"
                         android:textSize="12sp"
@@ -246,27 +393,46 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/transposeUpBtn"
-                        android:layout_width="42dp"
-                        android:layout_height="40dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:padding="0dp"
                         android:text="+"
                         android:textColor="@color/text_primary"
-                        app:backgroundTint="#334155"
+                        android:textSize="16sp"
+                        app:backgroundTint="@color/btn_neutral"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/sustainBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Sustain: OFF"
+                        android:textAllCaps="false"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/btn_neutral"
                         app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/panicBtn"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
+                        android:paddingHorizontal="14dp"
                         android:text="Panic"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
                         android:textSize="12sp"
+                        android:textStyle="bold"
                         app:backgroundTint="@color/accent_red"
                         app:cornerRadius="10dp" />
                 </LinearLayout>
@@ -277,9 +443,10 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/card_dark"
-            app:cardCornerRadius="14dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
             app:strokeColor="@color/card_stroke"
             app:strokeWidth="1dp">
 
@@ -287,7 +454,110 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Digital Piano"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/octDownBtn"
+                        android:layout_width="36dp"
+                        android:layout_height="32dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        android:text="−"
+                        android:textColor="@color/text_primary"
+                        app:backgroundTint="@color/btn_neutral"
+                        app:cornerRadius="8dp" />
+
+                    <TextView
+                        android:id="@+id/octText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="10dp"
+                        android:text="C4"
+                        android:textColor="@color/accent_blue"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/octUpBtn"
+                        android:layout_width="36dp"
+                        android:layout_height="32dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        android:text="+"
+                        android:textColor="@color/text_primary"
+                        app:backgroundTint="@color/btn_neutral"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+
+                <com.midilan.app.PianoKeyboardView
+                    android:id="@+id/pianoView"
+                    android:layout_width="match_parent"
+                    android:layout_height="164dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/velLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="Vel: 100"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <SeekBar
+                        android:id="@+id/velSeek"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:max="107"
+                        android:progress="80"
+                        android:progressTint="@color/accent_blue"
+                        android:thumbTint="@color/accent_blue" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Live MIDI Monitor Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/card_dark"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -300,133 +570,54 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Digital Piano (Multi-Touch)"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/octDownBtn"
-                        android:layout_width="40dp"
-                        android:layout_height="34dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        android:text="-"
-                        android:textColor="@color/text_primary"
-                        app:backgroundTint="#334155"
-                        app:cornerRadius="8dp" />
-
-                    <TextView
-                        android:id="@+id/octText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingHorizontal="8dp"
-                        android:text="C4"
-                        android:textColor="@color/accent_blue"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/octUpBtn"
-                        android:layout_width="40dp"
-                        android:layout_height="34dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        android:text="+"
-                        android:textColor="@color/text_primary"
-                        app:backgroundTint="#334155"
-                        app:cornerRadius="8dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/sustainBtn"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="6dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="Sus"
-                        android:textAllCaps="false"
-                        android:textColor="@color/text_primary"
-                        android:textSize="11sp"
-                        app:backgroundTint="#334155"
-                        app:cornerRadius="8dp" />
-                </LinearLayout>
-
-                <com.midilan.app.PianoKeyboardView
-                    android:id="@+id/pianoView"
-                    android:layout_width="match_parent"
-                    android:layout_height="150dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/velLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Velocity: 100"
+                        android:letterSpacing="0.06"
+                        android:text="LIVE MIDI MONITOR"
                         android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                    <SeekBar
-                        android:id="@+id/velSeek"
-                        android:layout_width="0dp"
+                    <TextView
+                        android:id="@+id/packetCountText"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:max="107"
-                        android:progress="80" />
+                        android:layout_marginEnd="10dp"
+                        android:fontFamily="monospace"
+                        android:text="0 pkts • 0/s"
+                        android:textColor="@color/accent_blue"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/clearLogBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="Clear"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
                 </LinearLayout>
+
+                <ScrollView
+                    android:id="@+id/logScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="136dp"
+                    android:background="@drawable/bg_log_panel"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:id="@+id/logText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:lineSpacingExtra="2dp"
+                        android:textColor="#4ADE80"
+                        android:textSize="11sp" />
+                </ScrollView>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <!-- Live Monitor -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Live MIDI Log"
-                android:textColor="@color/text_muted"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/packetCountText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Packets: 0"
-                android:textColor="@color/text_muted"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <ScrollView
-            android:id="@+id/logScroll"
-            android:layout_width="match_parent"
-            android:layout_height="130dp"
-            android:layout_marginTop="6dp"
-            android:background="#020617"
-            android:padding="8dp">
-
-            <TextView
-                android:id="@+id/logText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:textColor="#4ADE80"
-                android:textSize="11sp" />
-        </ScrollView>
 
     </LinearLayout>
 </ScrollView>

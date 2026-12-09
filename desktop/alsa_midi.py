@@ -69,6 +69,9 @@ class AlsaMidiOut:
         self._lib.snd_midi_event_no_status.argtypes = [c_void_p, c_int]
         self._lib.snd_midi_event_no_status.restype = None
 
+        self._lib.snd_midi_event_reset_encode.argtypes = [c_void_p]
+        self._lib.snd_midi_event_reset_encode.restype = None
+
         self._lib.snd_midi_event_encode.argtypes = [
             c_void_p,
             ctypes.POINTER(ctypes.c_ubyte),
@@ -138,12 +141,16 @@ class AlsaMidiOut:
                 self._encoder, sub_ptr, n - offset, buf_ptr
             )
             if consumed <= 0:
+                self._lib.snd_midi_event_reset_encode(self._encoder)
                 break
             offset += consumed
 
             # ev_buf[0] is event type; SND_SEQ_EVENT_NONE (255) means incomplete/no event yet
             if ev_buf[0] != SND_SEQ_EVENT_NONE:
                 self._lib.snd_seq_event_output_direct(self._seq, buf_ptr)
+            elif offset >= n:
+                # Reset partial state at datagram boundary so next packet cannot get wedged
+                self._lib.snd_midi_event_reset_encode(self._encoder)
 
     def close(self) -> None:
         if self._encoder:

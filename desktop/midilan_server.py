@@ -15,7 +15,7 @@ from tkinter import scrolledtext, ttk
 from donations import BUY_ME_A_COFFEE_URL, CRYPTO_WALLETS, GITHUB_REPO_URL, GITHUB_SPONSORS_URL
 from midi_backend import MidiOutputBackend
 
-APP_VERSION = "1.1.8"
+APP_VERSION = "1.1.12"
 DEFAULT_PORT = 5050
 DISCOVERY_MAGIC = b"MLAN_DISCOVER"
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -60,6 +60,9 @@ def format_midi(data: bytes) -> str:
     if msg_type == 0x80 and len(data) >= 3:
         return f"CH{ch:02d} Note Off {note_name(data[1]):<3} ({data[1]:3d})"
     if msg_type == 0xB0 and len(data) >= 3:
+        if data[1] == 64:
+            state = "ON" if data[2] >= 64 else "OFF"
+            return f"CH{ch:02d} Sustain  {state:<3} ({data[2]:3d})"
         return f"CH{ch:02d} CC #{data[1]:3d} val={data[2]:3d}"
     if msg_type == 0xE0 and len(data) >= 3:
         val = (data[2] << 7) | data[1]
@@ -90,6 +93,93 @@ def get_lan_ips() -> list[str]:
     except OSError:
         pass
     return ips or ["127.0.0.1"]
+
+
+class MidiStreamParser:
+    """Splits raw UDP MIDI payloads into complete single MIDI messages with Running Status support."""
+
+    def __init__(self, filter_active_sensing: bool = True):
+        self.filter_active_sensing = filter_active_sensing
+        self._running_status = 0
+
+    @staticmethod
+    def _channel_data_len(status: int) -> int:
+        msg_type = status & 0xF0
+        if msg_type in (0xC0, 0xD0):
+            return 1
+        if msg_type in (0x80, 0x90, 0xA0, 0xB0, 0xE0):
+            return 2
+        return 0
+
+    def parse(self, data: bytes) -> list[bytes]:
+        messages: list[bytes] = []
+        i = 0
+        n = len(data)
+        while i < n:
+            b = data[i]
+            # System Real-Time (0xF8..0xFF)
+            if b >= 0xF8:
+                if not (b == 0xFE and self.filter_active_sensing):
+                    messages.append(bytes([b]))
+                i += 1
+                continue
+
+            # SysEx (0xF0 ... 0xF7)
+            if b == 0xF0:
+                self._running_status = 0
+                end = data.find(b"\xF7", i + 1)
+                if end == -1:
+                    break
+                messages.append(data[i:end + 1])
+                i = end + 1
+                continue
+
+            # System Common (0xF1..0xF7)
+            if b >= 0xF1:
+                self._running_status = 0
+                if b in (0xF1, 0xF3):
+                    if i + 1 < n and data[i + 1] < 0x80:
+                        messages.append(data[i:i + 2])
+                        i += 2
+                    else:
+                        i += 1
+                elif b == 0xF2:
+                    if i + 2 < n and data[i + 1] < 0x80 and data[i + 2] < 0x80:
+                        messages.append(data[i:i + 3])
+                        i += 3
+                    else:
+                        i += 1
+                elif b == 0xF6:
+                    messages.append(bytes([b]))
+                    i += 1
+                else:
+                    i += 1
+                continue
+
+            # Channel Voice status byte (0x80..0xEF)
+            if b >= 0x80:
+                self._running_status = b
+                dlen = self._channel_data_len(b)
+                if i + dlen < n:
+                    payload = data[i + 1:i + 1 + dlen]
+                    if all(x < 0x80 for x in payload):
+                        messages.append(bytes([b]) + payload)
+                        i += 1 + dlen
+                        continue
+                i += 1
+                continue
+
+            # Data byte (< 0x80): apply Running Status if available
+            if self._running_status != 0:
+                dlen = self._channel_data_len(self._running_status)
+                if i + dlen <= n:
+                    payload = data[i:i + dlen]
+                    if all(x < 0x80 for x in payload):
+                        messages.append(bytes([self._running_status]) + payload)
+                        i += dlen
+                        continue
+            i += 1
+        return messages
 
 
 class MidiProcessor:
@@ -128,6 +218,7 @@ class MidiLanReceiver:
         self._stop_event = threading.Event()
         self._thread = None
         self._sock = None
+        self._parser = MidiStreamParser(filter_active_sensing=True)
         self.midi = MidiOutputBackend(port_index=port_index)
 
     def start(self) -> None:
@@ -166,11 +257,15 @@ class MidiLanReceiver:
                     self.on_event(addr[0], None, "discovery")
                 continue
 
-            if data[0] >= 0x80:
-                processed = self.processor.process(data)
-                self.midi.send_raw(processed)
-                if self.on_event:
-                    self.on_event(addr[0], processed, "midi")
+            for msg in self._parser.parse(data):
+                try:
+                    processed = self.processor.process(msg)
+                    self.midi.send_raw(processed)
+                    if self.on_event:
+                        self.on_event(addr[0], processed, "midi")
+                except Exception as exc:
+                    if self.on_error:
+                        self.on_error(f"MIDI send error: {exc}")
 
     def send_local(self, data: bytes) -> None:
         if self.midi:
@@ -753,8 +848,10 @@ class MidiLanApp:
         self._log("Server stopped.")
 
     def _poll_events(self) -> None:
+        log_lines: list[str] = []
+        ts = time.strftime("%H:%M:%S")
         try:
-            while True:
+            for _ in range(250):
                 kind, ip, payload = self.event_queue.get_nowait()
                 if kind == "midi":
                     self.packet_count += 1
@@ -762,14 +859,22 @@ class MidiLanApp:
                     self.last_peer = ip
                     self._flash_led()
                     self._sync_piano_visual(payload)
-                    self._log(f"{ip} -> {format_midi(payload)}")
+                    log_lines.append(f"[{ts}] {ip} -> {format_midi(payload)}\n")
                 elif kind == "discovery":
                     self.last_peer = ip
-                    self._log(f"Discovery ping from {ip} (replied)")
+                    log_lines.append(f"[{ts}] Discovery ping from {ip} (replied)\n")
                 elif kind == "error":
-                    self._log(f"Socket error: {payload}")
+                    log_lines.append(f"[{ts}] Socket error: {payload}\n")
         except queue.Empty:
             pass
+
+        if log_lines:
+            self.log_box.configure(state=tk.NORMAL)
+            self.log_box.insert(tk.END, "".join(log_lines[-80:]))
+            if int(self.log_box.index("end-1c").split(".")[0]) > 400:
+                self.log_box.delete("1.0", "150.0")
+            self.log_box.see(tk.END)
+            self.log_box.configure(state=tk.DISABLED)
 
         now = time.monotonic()
         if now - self.last_pps_time >= 1.0:
